@@ -84,11 +84,13 @@ async function sendSuggestion() {
         updateBars();
         updateInventoryUI();
         
-        // 接收並顯示 Base64 格式的圖片
+        // 接收並顯示 Base64 格式的圖片或是後端提供的預設 fallback 圖片
         if (data.image_b64) {
             sceneImage.src = "data:image/jpeg;base64," + data.image_b64;
+        } else if (data.image_url) {
+            sceneImage.src = data.image_url;
         } else {
-            sceneImage.src = "default_panel.png";
+            sceneImage.src = "intro_panel.png";
         }
         sceneImage.style.opacity = '1';
 

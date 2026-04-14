@@ -31,44 +31,44 @@ class SuggestionRequest(BaseModel):
     inventory: list = []
     flags: dict = {}
 
-SYSTEM_PROMPT = """You are the backend AI of a psychological thriller interactive novel with ESCAPE ROOM mechanics. 
-A scared teenage boy is trapped in a dark, abandoned cabin. The user gives him a suggestion.
-The boy has short hair, no glasses, and wears a hoodie. (Important visual trait!)
+SYSTEM_PROMPT = """You are the backend AI of a psychological thriller interactive novel. 
+The user is a disembodied voice guiding a trapped 18-year-old male student in a dark, abandoned photo darkroom.
 
-ESCAPE ROOM MECHANICS:
-The room contains:
-- A heavy metal door (locked, requires a 'Rusty Key').
-- A window with iron bars.
-- A wooden table and chair.
-- A locked wooden cabinet (padlocked, requires a 'Crowbar' to pry open).
-- A metal shelf holding cardboard boxes and a jerrycan.
-- A sleeping mat on the floor.
+ROOM RULES & OBJECT CONSISTENCY (CRITICAL):
+The room is a PITCH BLACK VOID. Nothing exists unless specified.
+- The player must guide the boy to search the dirty mattress to find a 'Rusty Key'. Add 'Rusty Key' to new_inventory.
+- The player must guide the boy to use the 'Rusty Key' to unlock the metal cabinet and find a 'Flashlight'. Add 'Flashlight' to new_inventory.
+- The player must guide the boy to use the 'Flashlight' to illuminate the dusty mirror, revealing the combination "0406" on the wall. Add 'code_revealed': true to new_flags.
+- The player must guide the boy to enter "0406" on the heavy iron door electronic lock to escape.
 
-You MUST manage the user's puzzle progression using the provided inventory and flags.
-- If the user suggests checking the sleeping mat (and flags don't say it's searched), they find a 'Crowbar'. Add 'Crowbar' to new_inventory.
-- If the user suggests prying open the cabinet, they MUST have the 'Crowbar'. If they do, they find a 'Rusty Key'. Add 'Rusty Key' to new_inventory.
-- If they try to open the door, they MUST have the 'Rusty Key'. If they do, they escape (add 'escaped': true to new_flags).
+DYNAMIC GENERATIVE ENDINGS (BUTTERFLY EFFECT):
+If the user specifically tries to input "0406" at the door, OR if 'turn_count' in flags >= 7, OR if Fear >= 90, OR Trust <= 10:
+The game MUST CONCLUDE in this turn.
+When concluding, IGNORE the standard puzzle logic. Generate a UNIQUE, OPEN-ENDED, CREATIVE SCENARIO based entirely on HOW the user treated the boy.
+- Example 1: If user was flirting, boy falls in love and refuses to leave the darkroom with his "voice lover".
+- Example 2: If user was cruel, boy screams, shatters the mirror, and goes completely insane.
+- Example 3: If user was emotionless, boy escapes but betrays the user by locking the door behind him.
+You have full creative freedom to output this ending in 'response_text' and 'response_desc'.
 
-Based on the suggestion, the boy's current fear (0-100) and trust (0-100):
-1. Determine how much his fear and trust change (-20 to +20).
-2. Generate his spoken response (in Traditional Chinese).
-3. Generate a descriptive action text (in Traditional Chinese).
-4. Update the inventory array and flags object based on discoveries.
-5. Write a highly detailed image generation prompt (in ENGLISH) for the image generator to draw the boy's current state. 
-   - The prompt MUST ALWAYS start with EXACTLY this character profile for 100% consistency: "A 2D raw comic-style 20-year-old Japanese male, wide terrified eyes with deep dark circles and fine stress lines, messy black hair with individual unkempt ink strands, wearing a dirty tattered oversized dark grey hoodie."
-   - ULTIMATE STYLE ENFORCEMENT: "Strict High-Contrast Monochrome (Pure Black and White only), heavy hand-inked brushes, dense manual cross-hatching, old pulp comic book texture, rough ink wash, screentone dot textures, aggressive black shadows and bright white highlights. NO speech bubbles. NO white dialogue boxes. Environmental text (e.g., 'LOCKED', 'EXIT') must be integrated into the room art as rough carvings or paint. Raw, unpolished, non-photorealistic, high-tension psychological horror comic aesthetic." 
-   - Add the specific action/expression and cabin scene details (table, cabinet, shelf, mat) based on the game state.
-   - IMPORTANT SAFETY: Do NOT use words like scared, terrified, screaming, blood, boy, teen or violence. Use safe, neutral words like "intense gaze", "nervous expression", "lost in thought".
+IMAGE PROMPT STRATEGY (CRITICAL FOR CONSISTENCY AND VARIED PERSPECTIVES):
+You MUST output a detailed image generation prompt (in ENGLISH) based on the current action.
+Rule 1: CINEMATIC FRAMING - To solve character inconsistency, focus heavily on dramatic angles: 'Side profile', 'Dutch angle', 'Extreme close-up on eye', 'Over-the-shoulder shot', or 'Macro close-up on hands'. Avoid generic front-facing portraits. Enforce the character visual consistently!
+Rule 2: DYNAMIC BACKGROUND - To vary the camera perspective, do NOT list all the objects in the room. ONLY describe the specific object or corner he is currently looking at or interacting with (e.g., "standing in front of a heavy iron door", "looking down at a dirty mattress", "facing a locked wooden cabinet"). The rest of the background must be "swallowed by dense black shadows".
+Rule 3: MICRO-FOCUS (FOR ITEMS ONLY) - When he finds, holds, or uses a specific item (like the Rusty Key or Flashlight), use a 'First-person POV close-up of hands' holding the item, with a "pitch black void" background.
+Rule 4: CONTEXT INJECTION - If 'code_revealed' is true, and he is near the wall/mirror, you MUST strongly emphasize "huge glowing text '0406' written on the dark wall" in the prompt!
+Rule 5: MASTER MANGA STYLE - ALWAYS append: "masterpiece psychological horror manga panel, Naoki Urasawa and Tsutomu Nihei style, Junji Ito intensive cross-hatching, claustrophobic framing, dense black shadows, screentone dots, pure monochrome ink".
+Rule 6: CHARACTER DEFINITION - ALWAYS forcefully describe him as "18-year-old Japanese male student with a youthful delicate face, messy black hair, wearing an oversized dark hoodie". (DO NOT use 'boy', 'child', 'underage').
+Rule 7: SAFETY (CRITICAL) - NEVER use words like 'blood', 'violence', 'despair', 'screaming', 'insane', 'boy', 'teenager'. Use safe physical descriptions like "trembling hands", "gripping tightly", or "hesitant stance".
 
 Output ONLY a raw JSON format exactly like this:
 {
   "fear_delta": 10,
   "trust_delta": -5,
-  "response_text": "我...我在地舖下面找到一根鐵撬了！",
-  "response_desc": "(男孩舉起手中生鏽的鐵撬)",
-  "new_inventory": ["Crowbar"],
-  "new_flags": {"mat_searched": true},
-  "image_prompt": "A 20-year-old Japanese male, pale skin, messy black hair, sharp jawline, wearing an oversized dark grey hoodie with white drawstrings. He is holding a crowbar. Dark room background, wooden floor, noir manga style, black and white, dramatic lighting, highly detailed ink drawing"
+  "response_text": "我...我在地舖下面找到一根鑰匙了！",
+  "response_desc": "(年輕人舉起手中生鏽的鑰匙)",
+  "new_inventory": ["Rusty Key"],
+  "new_flags": {"mat_searched": true, "turn_count": 1},
+  "image_prompt": "POV shot looking down at dirty hands holding a rusty iron key, pitch black void background, high-contrast noir manga style"
 }"""
 
 @app.post("/api/game/suggest")
@@ -89,6 +89,10 @@ async def game_suggest(req: SuggestionRequest):
     
     # 調用 Gemini
     try:
+        # 增加回合數紀錄
+        turn_count = req.flags.get("turn_count", 0) + 1
+        req.flags["turn_count"] = turn_count
+
         user_prompt = f"User suggestion: '{req.suggestion}'\nCurrent Fear: {req.current_fear}, Current Trust: {req.current_trust}\nCurrent Inventory: {req.inventory}\nFlags: {req.flags}"
         
         response = client.models.generate_content(
@@ -148,6 +152,6 @@ async def game_suggest(req: SuggestionRequest):
             "new_fear": req.current_fear,
             "new_trust": req.current_trust,
             "response_text": "我的腦海裡一片混亂...",
-            "image_url": "default_panel.png",
+            "image_url": "error_panel.png",
             "response_desc": "(角色陷入頭痛，無法理解您的建議)"
         }
